@@ -8,9 +8,8 @@
 """
 import time
 
-import torch
 
-from common import ckpt_path, env_line, load_config, mean_std, pick_device, seed_everything, tee_results, write_csv
+from common import env_line, load_config, mean_std, pick_device, seed_everything, tee_results, write_csv
 from data import Batches, load_tensors
 from distill import kd_manual, train_student
 from engine import evaluate, logits_of, train_model

@@ -44,7 +44,8 @@ if __name__ == "__main__":
             graph = onnx.load(str(path)).graph
             ref = logits_of(model, x_te).numpy()
             sess = session(path, 1)
-            got = np.concatenate([sess.run(None, {"x": x_te[i:i + 1000].numpy()})[0] for i in range(0, len(x_te), 1000)])
+            got = np.concatenate([sess.run(None, {"x": x_te[i:i + 1000].numpy()})[0]
+                                  for i in range(0, len(x_te), 1000)])
             diff = np.abs(got - ref)
             ok = bool(np.allclose(got, ref, rtol=0, atol=oc["tolerance"]))
             r = {"model": name, "onnx_bytes": path.stat().st_size, "nodes": len(graph.node),
@@ -63,7 +64,8 @@ if __name__ == "__main__":
             rows.append(r)
             print(f"\n[{name}] {path.name}: {r['onnx_bytes'] / 1e6:.3f} MB, {r['nodes']} nodes ({r['ops']})")
             print(f"  max |torch - ORT| {r['max_abs_diff']:.2e}  mean {r['mean_abs_diff']:.2e}  "
-                  f"within {oc['tolerance']:g}: {'PASS' if ok else 'FAIL'}  argmax agreement {100 * r['argmax_agree']:.2f} %")
+                  f"within {oc['tolerance']:g}: {'PASS' if ok else 'FAIL'}  "
+                  f"argmax agreement {100 * r['argmax_agree']:.2f} %")
             print(f"  test accuracy torch {100 * r['acc_torch']:.2f} %  ORT {100 * r['acc_ort']:.2f} %")
             for th in lat["threads"]:
                 print(f"  batch 1, {th} thread(s): PyTorch {r[f'torch_cpu{th}_ms']:.3f} ms  ONNX Runtime "

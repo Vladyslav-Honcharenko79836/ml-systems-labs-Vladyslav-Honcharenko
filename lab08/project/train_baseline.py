@@ -98,7 +98,8 @@ def main():
                                                  .replace("\r\n", "\n").encode("utf-8")).hexdigest(),
                  "split": f"{int(100 * (1 - cfg['split']['test_size']))}/{int(100 * cfg['split']['test_size'])} "
                           f"stratified, seed {cfg['seed']}, train duplicates dropped",
-                 "n_train": int(len(y_tr)), "n_test": int(len(y_te)), "test_positive_share": round(float(y_te.mean()), 4)},
+                 "n_train": int(len(y_tr)), "n_test": int(len(y_te)),
+                 "test_positive_share": round(float(y_te.mean()), 4)},
         "test": {"f1": round(float(f1_score(y_te, pred)), 4), "accuracy": round(float(accuracy_score(y_te, pred)), 4),
                  "precision": round(float(precision_score(y_te, pred)), 4),
                  "recall": round(float(recall_score(y_te, pred)), 4),

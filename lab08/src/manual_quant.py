@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from common import (INK, MUTED, RESULTS_DIR, SERIES, SURFACE, env_line, load_config, mean_std, style_axes,
+from common import (MUTED, RESULTS_DIR, SERIES, SURFACE, env_line, load_config, mean_std, style_axes,
                     tee_results, write_csv)
 from data import load_tensors
 from engine import evaluate

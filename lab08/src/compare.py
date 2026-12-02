@@ -33,6 +33,10 @@ FAMILY_COLOR = {"baseline": SERIES[0], "pruned": SERIES[1], "distilled": SERIES[
 MARKER = {"fp32": "o", "dynamic int8": "s", "static int8": "^"}
 
 
+def slug(label):
+    return label.replace("+", "_").replace(" ", "_")
+
+
 def build(src_model, precision, calib, backend):
     if precision == "fp32":
         return src_model
@@ -67,8 +71,7 @@ if __name__ == "__main__":
             rows.append({"variant": label, "source": src, "precision": prec, "required": req,
                          "params": n_params(fp), "macs": total_macs(fp), "acc_mean": mu, "acc_std": sd,
                          "acc_s42": 100 * accs[cfg["seeds"].index(42)],
-                         "file_bytes": file_bytes(models42[label],
-                                                  ckpt_path(cfg, f"cmp_{label.replace('+', '_').replace(' ', '_')}_s42"))})
+                         "file_bytes": file_bytes(models42[label], ckpt_path(cfg, f"cmp_{slug(label)}_s42"))})
         onnx = {r["model"]: r for r in read_csv("onnx_export.csv")}["baseline"]
         ort_label = "baseline ONNX Runtime"
         rows.append({"variant": ort_label, "source": "baseline", "precision": "fp32 (ORT)",
@@ -111,7 +114,10 @@ if __name__ == "__main__":
     for ax, key, xl, title in [(axes[0], f"cpu{th0}_ms", f"latency per image, ms (batch 1, {th0} CPU thread)",
                                 "Accuracy vs latency"),
                                (axes[1], "file_bytes", "model file, MB (log scale)", "Accuracy vs size")]:
-        val = (lambda r: r[key] / 1e6) if key == "file_bytes" else (lambda r: r[key])
+        scale = 1e6 if key == "file_bytes" else 1.0
+
+        def val(r, key=key, scale=scale):
+            return r[key] / scale
         for r in plot:
             ax.errorbar(val(r), r["acc_mean"], yerr=r["acc_std"], fmt=MARKER[r["precision"]], markersize=9,
                         color=FAMILY_COLOR[r["source"]], mec="white", mew=1.5, ecolor=FAMILY_COLOR[r["source"]],
