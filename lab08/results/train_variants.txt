@@ -1,0 +1,19 @@
+python 3.11.8 | torch 2.3.1+cu121 | GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU | CPU threads 6
+baseline: SGD lr 0.02 momentum 0.9 wd 0.0005, cosine, 15 epochs, batch 128, dropout 0.5
+pruned: 50 % of the filters of every conv removed (L2 norm), fine-tune 3 epochs lr 0.005
+distilled: StudentCNN [16, 32, 32] hidden 56, loss 'kd' T=4.0 alpha=0.5, 15 epochs lr 0.04, grad clip 5.0, teacher = baseline seed 42
+
+baseline  seed 42: val 0.9328  test 0.9255  98.1 s
+baseline  seed 43: val 0.9316  test 0.9283  97.8 s
+baseline  seed 44: val 0.9288  test 0.9277  97.9 s
+pruned    seed 42: widths (16, 32, 64, 64)  test 0.9025 -> 0.9235 after fine-tune  8.7 s
+pruned    seed 43: widths (16, 32, 64, 64)  test 0.8969 -> 0.9244 after fine-tune  8.6 s
+pruned    seed 44: widths (16, 32, 64, 64)  test 0.8861 -> 0.9229 after fine-tune  8.6 s
+distilled seed 42: val 0.9292  test 0.9222  33.4 s
+distilled seed 43: val 0.9276  test 0.9202  30.1 s
+distilled seed 44: val 0.9286  test 0.9236  28.5 s
+
+variant        params   MACs M       test acc %
+baseline    1,044,490    58.83    92.72 +- 0.15
+pruned        463,050    14.97    92.36 +- 0.08
+distilled     102,482     2.91    92.20 +- 0.17

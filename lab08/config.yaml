@@ -1,0 +1,58 @@
+deterministic: true
+split_seed: 42
+seeds: [42, 43, 44]
+
+paths:
+  data_dir: data
+  ckpt_dir: data/lab08_ckpt
+
+# Data, models and training are the Lab 7 ones (lab07/src is imported, not copied).
+data:
+  n_train: 55000
+  n_val: 5000
+  mean: 0.2860
+  std: 0.3530
+  batch_size: 128
+
+baseline:
+  widths: [32, 64, 128, 128]
+  hidden: 128
+  dropout: 0.5
+  epochs: 15
+  lr: 0.02
+  momentum: 0.9
+  weight_decay: 0.0005
+
+prune:
+  filter_fraction: 0.5     # Lab 7 "filters -50 %": fastest pruned model with -0.43 pp
+  finetune_epochs: 3
+  finetune_lr: 0.005
+
+distill:
+  widths: [16, 32, 32]
+  hidden: 56
+  epochs: 15
+  lr: 0.04                 # chosen on validation in Lab 7 (tune_distill.py --clip 5.0)
+  grad_clip: 5.0
+  temperature: 4.0
+  alpha: 0.5
+  teacher_seed: 42
+  loss: kd                 # Lab 7 "kd": the manual's formula
+
+quant:
+  backend: fbgemm          # x86 (Intel/AMD)
+  manual_layer: conv3
+  bits: [8, 4, 2]
+  calib_images: 500
+  calib_seed: 0
+  calib_repeat_seeds: [0, 1, 2, 3, 4]
+
+onnx:
+  opset: 17
+  tolerance: 1.0e-4
+
+latency:
+  warmup: 100
+  rounds: 5
+  runs: 200
+  threads: [1, 8]
