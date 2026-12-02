@@ -63,16 +63,20 @@ should be compared. 8 threads is more than the 6 physical cores.
 Run from the repository root, in this order:
 
 ```bash
-python lab08/src/train_variants.py      # ~6 min on the GPU
-python lab08/src/manual_quant.py
-python lab08/src/dynamic_quant.py
+python lab08/src/train_variants.py      # ~7 min on the GPU, downloads Fashion-MNIST
+python lab08/src/manual_quant.py        # ~2 min
+python lab08/src/dynamic_quant.py       # ~1 min
 python lab08/src/static_quant.py        # ~2 min
-python lab08/src/onnx_export.py         # ~2 min
-python lab08/src/compare.py             # ~4 min
+python lab08/src/onnx_export.py         # ~1 min
+python lab08/src/compare.py             # ~2 min
 python lab08/project/train_baseline.py  # ~1 min, downloads UCI Adult
 ```
 
 Checkpoints and ONNX files go to `data/lab08_ckpt/` (git-ignored).
+
+**Reproducibility check.** All seven commands were run again in a fresh clone of the repository (no `data/`,
+no checkpoints). Every accuracy, MSE, file size, calibration-ablation row and ONNX difference came out
+identical to the committed results (training is deterministic on the same GPU); only the timings differ.
 
 ## 3. Results
 
