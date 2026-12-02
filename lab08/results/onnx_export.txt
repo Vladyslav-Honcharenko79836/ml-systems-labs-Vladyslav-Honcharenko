@@ -1,0 +1,20 @@
+python 3.11.8 | torch 2.3.1+cu121 | GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU | CPU threads 6
+onnx 1.16.1 | onnxruntime 1.18.0 | opset 17 | dynamic batch axis | tolerance 0.0001 on all 10,000 test images
+
+[baseline] baseline_s42.onnx: 4.180 MB, 14 nodes (Conv Flatten Gemm MaxPool Relu)
+  max |torch - ORT| 1.14e-05  mean 5.48e-07  within 0.0001: PASS  argmax agreement 100.00 %
+  test accuracy torch 92.55 %  ORT 92.55 %
+  batch 1, 1 thread(s): PyTorch 2.123 ms  ONNX Runtime 1.121 ms (p95 1.380)  1.89x
+  batch 1, 8 thread(s): PyTorch 1.258 ms  ONNX Runtime 0.363 ms (p95 0.410)  3.47x
+
+[pruned] pruned_s42.onnx: 1.855 MB, 14 nodes (Conv Flatten Gemm MaxPool Relu)
+  max |torch - ORT| 1.14e-05  mean 4.54e-07  within 0.0001: PASS  argmax agreement 100.00 %
+  test accuracy torch 92.35 %  ORT 92.35 %
+  batch 1, 1 thread(s): PyTorch 0.886 ms  ONNX Runtime 0.309 ms (p95 0.400)  2.86x
+  batch 1, 8 thread(s): PyTorch 0.671 ms  ONNX Runtime 0.134 ms (p95 0.145)  5.01x
+
+[distilled] distilled_s42.onnx: 0.412 MB, 12 nodes (Conv Flatten Gemm MaxPool Relu)
+  max |torch - ORT| 1.14e-05  mean 5.00e-07  within 0.0001: PASS  argmax agreement 100.00 %
+  test accuracy torch 92.22 %  ORT 92.22 %
+  batch 1, 1 thread(s): PyTorch 0.330 ms  ONNX Runtime 0.077 ms (p95 0.107)  4.30x
+  batch 1, 8 thread(s): PyTorch 0.357 ms  ONNX Runtime 0.058 ms (p95 0.062)  6.19x
