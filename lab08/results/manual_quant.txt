@@ -1,0 +1,32 @@
+python 3.11.8 | torch 2.3.1+cu121 | GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU | CPU threads 6
+tensor: baseline seed 42, conv3.weight, shape (128, 64, 3, 3) (73,728 weights), min -0.1487 max 0.1813 max|W| 0.1813
+
+int8 per-tensor: scale = max|W| / 127 = 0.001427, zero-point 0
+          W     q       W_hat      error
+  +0.021971   +15   +0.021409  +5.63e-04
+  +0.014741   +10   +0.014272  +4.68e-04
+  -0.017589   -12   -0.017127  -4.62e-04
+  -0.026830   -19   -0.027118  +2.88e-04
+  -0.020257   -14   -0.019981  -2.76e-04
+  +0.011048    +8   +0.011418  -3.70e-04
+max |manual - torch.fake_quantize_per_tensor_affine| = 0.0e+00
+max |manual - torch.fake_quantize_per_channel_affine| = 0.0e+00
+
+bits scheme              MSE  SQNR dB   max err  % zero levels
+   8 per-tensor    1.697e-07    35.13    0.0007    2.1%    187
+   8 per-channel   4.344e-08    41.05    0.0007    1.0%    255
+   4 per-tensor    5.386e-05    10.12    0.0129   38.5%     14
+   4 per-channel   1.435e-05    15.86    0.0129   17.9%     15
+   2 per-tensor    5.404e-04     0.10    0.0905   99.8%      3
+   2 per-channel   4.300e-04     1.09    0.0893   89.2%      3
+MSE ratio 4-bit / 8-bit per-tensor: 317  (uniform-quantizer model (127/7)^2 = 329)
+per-channel max|W|: min 0.0302 median 0.0859 max 0.1813 (max/min 6.0x)
+
+every conv/linear weight quantized the same way (biases and activations fp32), test accuracy %, seeds [42, 43, 44]
+  32-bit fp32          92.72 +- 0.15
+   8-bit per-tensor    92.71 +- 0.12
+   8-bit per-channel   92.72 +- 0.15
+   4-bit per-tensor    92.61 +- 0.11
+   4-bit per-channel   92.65 +- 0.06
+   2-bit per-tensor    10.69 +- 0.61
+   2-bit per-channel   73.28 +- 3.06
