@@ -1,0 +1,29 @@
+python 3.11.8 | torch 2.3.1+cu121 | GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU | CPU threads 6
+CPU AMD64 Family 25 Model 124 Stepping 0, AuthenticAMD
+quantized engines ['none', 'onednn', 'x86', 'fbgemm'], backend used: fbgemm
+
+Linear weights 804,096 of 1,044,490 parameters (77.0 %), Linear MACs 804,096 of 58,832,640 (1.4 %)
+modules after quantize_dynamic(model, {nn.Linear}, qint8):
+  conv1    torch.nn.modules.conv.Conv2d
+  relu1    torch.nn.modules.activation.ReLU
+  conv2    torch.nn.modules.conv.Conv2d
+  relu2    torch.nn.modules.activation.ReLU
+  pool1    torch.nn.modules.pooling.MaxPool2d
+  conv3    torch.nn.modules.conv.Conv2d
+  relu3    torch.nn.modules.activation.ReLU
+  conv4    torch.nn.modules.conv.Conv2d
+  relu4    torch.nn.modules.activation.ReLU
+  pool2    torch.nn.modules.pooling.MaxPool2d
+  flatten  torch.nn.modules.flatten.Flatten
+  fc1      torch.ao.nn.quantized.dynamic.modules.linear.Linear
+  relu5    torch.nn.modules.activation.ReLU
+  drop     torch.nn.modules.dropout.Dropout
+  fc2      torch.ao.nn.quantized.dynamic.modules.linear.Linear
+
+test accuracy over seeds [42, 43, 44]; size and latency of seed 42; batch 1, 5 rounds x 200 runs, shuffled order
+model              test acc %  file MB   1 thr ms    p95   8 thr ms    p95
+fp32            92.72 +- 0.15    4.183      2.112  2.905      1.266  1.510
+dynamic int8    92.71 +- 0.17    1.772      2.189  3.073      1.361  1.621
+
+accuracy change per seed, pp: -0.03 +0.00 +0.01
+size 2.36x smaller; speed-up 1 thread(s) 0.96x, 8 thread(s) 0.93x
