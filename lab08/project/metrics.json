@@ -1,0 +1,42 @@
+{
+  "task": "UCI Adult income > 50K, binary classification (Lab 4 problem definition)",
+  "model": "Lab 4 pipeline: impute + clip (fit on train) -> derived features ['capital_net', 'hours_per_age'] -> StandardScaler + OneHotEncoder -> LogisticRegression(C=1.0, max_iter=5000)",
+  "data": {
+    "dataset": "OpenML adult v2 (id 1590)",
+    "processed_dataset_sha256": "dd945be021c39f0662e2f231680e52846b983c4537b60fe3fe194d8bf93df41c",
+    "raw_content_sha256": "8f970e20c9991979ec0a9ccb65ce97543d678709a2c6f8ef23f7fb32f40adddc",
+    "config_sha256": "ccfc2b594bb10cdbb8087cbe63aea8290a44230fa5484f41c826f38f51cbd028",
+    "split": "70/30 stratified, seed 42, train duplicates dropped",
+    "n_train": 34165,
+    "n_test": 14653,
+    "test_positive_share": 0.2393
+  },
+  "test": {
+    "f1": 0.6696,
+    "accuracy": 0.8578,
+    "precision": 0.7537,
+    "recall": 0.6024,
+    "roc_auc": 0.9096,
+    "confusion_matrix": {
+      "tn": 10457,
+      "fp": 690,
+      "fn": 1394,
+      "tp": 2112
+    },
+    "majority_class_accuracy": 0.7607,
+    "majority_class_f1": 0.0
+  },
+  "system": {
+    "model_file": "baseline_logreg.joblib",
+    "model_file_bytes": 15082,
+    "fit_seconds": 0.41,
+    "pipeline_seconds": 14.8,
+    "predict_1_row_ms_median": 15.422,
+    "predict_1_row_ms_p95": 25.485
+  },
+  "environment": {
+    "python": "3.11.8",
+    "scikit-learn": "1.5.0",
+    "numpy": "1.26.4"
+  }
+}
