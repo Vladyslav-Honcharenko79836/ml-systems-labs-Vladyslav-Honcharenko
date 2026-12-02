@@ -1,0 +1,52 @@
+python 3.11.8 | torch 2.3.1+cu121 | GPU NVIDIA GeForce RTX 3050 6GB Laptop GPU | CPU threads 6
+backend fbgemm; qconfig QConfig(activation=functools.partial(<class 'torch.ao.quantization.observer.HistogramObserver'>, reduce_range=True){}, weight=functools.partial(<class 'torch.ao.quantization.observer.PerChannelMinMaxObserver'>, dtype=torch.qint8, qscheme=torch.per_channel_symmetric){})
+calibration: 500 random training images (seed 0), class counts [45, 61, 67, 47, 38, 53, 47, 49, 39, 54]
+fused: conv1+relu1, conv2+relu2, conv3+relu3, conv4+relu4, fc1+relu5
+
+quantized model (seed 42):
+QuantWrapper(
+  (quant): Quantize(scale=tensor([0.0223]), zero_point=tensor([36]), dtype=torch.quint8)
+  (dequant): DeQuantize()
+  (module): TeacherCNN(
+    (net): Sequential(
+      (conv1): QuantizedConvReLU2d(1, 32, kernel_size=(3, 3), stride=(1, 1), scale=0.02917596884071827, zero_point=0, padding=(1, 1))
+      (relu1): Identity()
+      (conv2): QuantizedConvReLU2d(32, 64, kernel_size=(3, 3), stride=(1, 1), scale=0.055287644267082214, zero_point=0, padding=(1, 1))
+      (relu2): Identity()
+      (pool1): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (conv3): QuantizedConvReLU2d(64, 128, kernel_size=(3, 3), stride=(1, 1), scale=0.04826820269227028, zero_point=0, padding=(1, 1))
+      (relu3): Identity()
+      (conv4): QuantizedConvReLU2d(128, 128, kernel_size=(3, 3), stride=(1, 1), scale=0.05576767399907112, zero_point=0, padding=(1, 1))
+      (relu4): Identity()
+      (pool2): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (flatten): Flatten(start_dim=1, end_dim=-1)
+      (fc1): QuantizedLinearReLU(in_features=6272, out_features=128, scale=0.07694723457098007, zero_point=0, qscheme=torch.per_channel_affine)
+      (relu5): Identity()
+      (drop): QuantizedDropout(p=0.5, inplace=False)
+      (fc2): QuantizedLinear(in_features=128, out_features=10, scale=0.42969727516174316, zero_point=37, qscheme=torch.per_channel_affine)
+    )
+  )
+)
+
+test accuracy over seeds [42, 43, 44]; size and latency of seed 42; batch 1
+model             test acc %  file MB   1 thr ms    p95   8 thr ms    p95
+fp32           92.72 +- 0.15    4.183      3.129  5.065      1.848  2.839
+static int8    92.71 +- 0.12    1.066      1.078  1.814      0.908  1.241
+accuracy change per seed, pp: +0.02 -0.04 -0.01; top-1 agreement with fp32 99.09% 99.17% 99.18%
+size 3.92x smaller; speed-up 1 thread(s) 2.90x, 8 thread(s) 2.03x
+
+calibration-set ablation: baseline seed 42 (92.55 % fp32), static int8, only the calibration data changes
+calibration set                                      test acc %  input scale  conv1 scale  fc1 scale
+500 random train images, seed 0                           92.57       0.0223       0.0292     0.0769
+500 random train images, seed 1                           92.48       0.0223       0.0295     0.0788
+500 random train images, seed 2                           92.57       0.0223       0.0296     0.0721
+500 random train images, seed 3                           92.61       0.0223       0.0304     0.0725
+500 random train images, seed 4                           92.56       0.0223       0.0297     0.0735
+10 random train images                                    92.52       0.0223       0.0308     0.0613
+500 images of one class (Trouser)                         92.54       0.0223       0.0309     0.0583
+500 images of one class (Bag)                             92.62       0.0223       0.0275     0.0718
+500 Gaussian-noise images, std 1                          92.46       0.0639       0.0307     0.0517
+500 Gaussian-noise images, std 10 (range too wide)        87.98       0.6214       0.2740     0.5062
+500 black images (range too narrow)                       76.31       0.0064       0.0094     0.0078
+500 white images                                          52.67       0.0159       0.0241     0.0236
+5 different random 500-image subsets: 92.56 +- 0.05 %
